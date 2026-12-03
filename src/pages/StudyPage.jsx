@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { FiChevronRight, FiRotateCcw, FiZap, FiSearch, FiPlay, FiLock, FiUnlock, FiArrowLeft, FiBookOpen } from 'react-icons/fi';
 import ReactMarkdown from 'react-markdown';
 import { topics } from '../data/topics';
@@ -85,9 +86,7 @@ function QuizSection({ topic, level, onComplete, onBack }) {
       setAnswered(false);
     } else {
       setDone(true);
-      const q = questions[current];
-      const finalScore = score + (selected === q.correctIndex ? 1 : 0);
-      onComplete(finalScore, questions.length);
+      onComplete(score, questions.length);
     }
   }
 
@@ -130,8 +129,7 @@ function QuizSection({ topic, level, onComplete, onBack }) {
   }
 
   const q = questions[current];
-  const finalScore = score + (done && selected === q?.correctIndex ? 0 : 0);
-  const pct = Math.round((finalScore / questions.length) * 100);
+  const pct = Math.round((score / questions.length) * 100);
 
   // State 2: Quiz Finished
   if (done) {
@@ -139,10 +137,15 @@ function QuizSection({ topic, level, onComplete, onBack }) {
     const passed = pct >= 80;
     const emoji = passed ? '🎉' : '📚';
     return (
-      <div className="glass-card score-screen">
-        <div className="score-ring-wrap" aria-label={`Score: ${finalScore} out of ${total}`}>
+      <motion.div
+        className="glass-card score-screen"
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div className="score-ring-wrap" aria-label={`Score: ${score} out of ${total}`}>
           <div>
-            <div className="score-number">{finalScore}/{total}</div>
+            <div className="score-number">{score}/{total}</div>
             <div className="score-label">correct</div>
           </div>
         </div>
@@ -158,7 +161,7 @@ function QuizSection({ topic, level, onComplete, onBack }) {
             Return to Path
           </button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
@@ -175,7 +178,13 @@ function QuizSection({ topic, level, onComplete, onBack }) {
         </span>
       </div>
 
-      <div className="glass-card quiz-card">
+      <motion.div
+        key={current}
+        className="glass-card quiz-card"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+      >
         <p className="quiz-question">{q.question}</p>
         <div className="quiz-options" role="group" aria-label="Answer options">
           {q.options.map((opt, idx) => {
@@ -214,7 +223,7 @@ function QuizSection({ topic, level, onComplete, onBack }) {
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
     </section>
   );
 }

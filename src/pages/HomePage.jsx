@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   FiBook, FiZap, FiCheckCircle,
   FiArrowRight, FiTarget,
@@ -45,7 +46,12 @@ export default function HomePage() {
       {/* ── Hero ── */}
       <section className="home-hero section" aria-labelledby="hero-heading">
         <div className="home-hero-glow" aria-hidden="true" />
-        <div className="container">
+        <motion.div
+          className="container"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: 'easeOut' }}
+        >
           <div className="home-hero-eyebrow">
             <span className="badge badge-primary">🎓 Built for NST Students</span>
             <span className="badge badge-accent">Free Forever</span>
@@ -80,7 +86,7 @@ export default function HomePage() {
               <FiZap /> Take a Quick Quiz
             </Link>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ── Features ── */}
@@ -97,14 +103,21 @@ export default function HomePage() {
             <p>Everything you need to study efficiently — nothing you don't.</p>
           </div>
           <div className="home-features-grid">
-            {FEATURES.map(({ icon, iconClass, title, desc }) => (
-              <article key={title} className="glass-card feature-card">
+            {FEATURES.map(({ icon, iconClass, title, desc }, idx) => (
+              <motion.article
+                key={title}
+                className="glass-card feature-card"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.08 }}
+              >
                 <div className={`feature-icon ${iconClass}`} aria-hidden="true">
                   {icon}
                 </div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -121,12 +134,20 @@ export default function HomePage() {
             <p>A tight loop designed to lock in knowledge fast.</p>
           </div>
           <div className="home-steps" role="list">
-            {STEPS.map(({ num, title, desc }) => (
-              <article key={num} className="glass-card step-card" role="listitem">
+            {STEPS.map(({ num, title, desc }, idx) => (
+              <motion.article
+                key={num}
+                className="glass-card step-card"
+                role="listitem"
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.35, delay: idx * 0.08 }}
+              >
                 <div className="step-number" aria-hidden="true">{num}</div>
                 <h3>{title}</h3>
                 <p>{desc}</p>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>

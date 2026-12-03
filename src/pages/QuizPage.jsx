@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { FiZap, FiChevronRight, FiPlay, FiTarget } from 'react-icons/fi';
 import { topics } from '../data/topics';
 import { generateQuiz } from '../services/aiService';
@@ -155,22 +156,27 @@ export default function QuizPage() {
 
   // ─── STATE 3: Quiz Finished ───
   const q = questions[current];
-  const finalScore = score + (done && selected === q?.correctIndex ? 1 : 0);
-  const pct = Math.round((finalScore / questions.length) * 100);
+  const pct = Math.round((score / questions.length) * 100);
 
   if (done) {
     const total = questions.length;
-    const emoji = finalScore === total ? '🎉' : finalScore >= total / 2 ? '👍' : '📚';
+    const emoji = score === total ? '🎉' : score >= total / 2 ? '👍' : '📚';
     return (
       <div className="placeholder-page container">
-        <div className="glass-card score-screen" style={{ maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}>
-          <div className="score-ring-wrap" aria-label={`Score: ${finalScore} out of ${total}`}>
+        <motion.div
+          className="glass-card score-screen"
+          style={{ maxWidth: '600px', margin: '0 auto', textAlign: 'center' }}
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.3 }}
+        >
+          <div className="score-ring-wrap" aria-label={`Score: ${score} out of ${total}`}>
             <div>
-              <div className="score-number">{finalScore}/{total}</div>
+              <div className="score-number">{score}/{total}</div>
               <div className="score-label">correct</div>
             </div>
           </div>
-          <h2>{emoji} {finalScore === total ? 'Perfect!' : finalScore >= total / 2 ? 'Good Job!' : 'Keep Practicing'}</h2>
+          <h2>{emoji} {score === total ? 'Perfect!' : score >= total / 2 ? 'Good Job!' : 'Keep Practicing'}</h2>
           <p>
             You scored <strong style={{ color: 'var(--color-primary-light)' }}>{pct}%</strong> on 
             the topic <strong>{currentTopic.title}</strong> ({currentTopic.subject}).
@@ -186,7 +192,7 @@ export default function QuizPage() {
               <FiTarget /> Go to Study Page
             </Link>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
@@ -210,7 +216,13 @@ export default function QuizPage() {
         </span>
       </div>
 
-      <div className="glass-card quiz-card">
+      <motion.div
+        key={current}
+        className="glass-card quiz-card"
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+      >
         <p className="quiz-question" style={{ fontSize: '1.2rem', marginBottom: '24px' }}>{q.question}</p>
         <div className="quiz-options" role="group" aria-label="Answer options">
           {q.options.map((opt, idx) => {
@@ -249,7 +261,7 @@ export default function QuizPage() {
             </button>
           </div>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }
