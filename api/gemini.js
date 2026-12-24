@@ -114,7 +114,7 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     return sendJson(res, 500, {
       error: "Missing GEMINI_API_KEY environment variable on the server.",
@@ -166,12 +166,12 @@ export default async function handler(req, res) {
     const notes = result.response.text();
     return sendJson(res, 200, { notes });
   } catch (error) {
-    console.error(`Failed to generate ${type}:`, error);
+    console.error(`Failed to generate ${type}:`, error.name);
     if (error instanceof SyntaxError) {
       return sendJson(res, 502, {
         error: "The AI failed to format the questions properly. Please try again.",
       });
     }
-    return sendJson(res, 500, { error: `AI Error: ${error.message}` });
+    return sendJson(res, 502, { error: "Gemini could not complete the request. Please try again." });
   }
 }
