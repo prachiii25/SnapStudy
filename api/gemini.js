@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const MODEL_NAME = "gemini-2.5-flash";
+const QUIZ_LENGTH = 5;
 
 function sendJson(res, statusCode, payload) {
   res.statusCode = statusCode;
@@ -46,7 +47,7 @@ function buildQuizPrompt(topicTitle, subjectName, topicNotes, masteryLevel) {
     ${topicNotes || "No notes context needed. Generate based on the topic."}
     """
 
-    Generate exactly 5 multiple choice questions.
+    Generate exactly ${QUIZ_LENGTH} multiple choice questions.
     
     DIFFICULTY LEVEL ADJUSTMENT:
     The student's current mastery level is ${masteryLevel} out of 5.
@@ -154,8 +155,19 @@ export default async function handler(req, res) {
       responseText = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
 
       const questions = JSON.parse(responseText);
-      if (!Array.isArray(questions)) {
-        return sendJson(res, 502, { error: "AI did not return a valid array of questions." });
+      const validQuiz = Array.isArray(questions) && questions.length === QUIZ_LENGTH &&
+        questions.every(question =>
+          typeof question?.question === "string" &&
+          Array.isArray(question.options) && question.options.length === 4 &&
+          question.options.every(option => typeof option === "string") &&
+          Number.isInteger(question.correctIndex) &&
+          question.correctIndex >= 0 && question.correctIndex < question.options.length &&
+          typeof question.explanation === "string"
+        );
+      if (!validQuiz) {
+        return sendJson(res, 502, {
+          error: "Gemini did not return five valid questions. Please try again.",
+        });
       }
 
       return sendJson(res, 200, { questions });
