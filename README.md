@@ -1,16 +1,19 @@
-# React + Vite
+# SnapStudy
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SnapStudy is a React and Vite study app with Gemini-generated study guides, quick quizzes, and a mastery path for each topic.
 
-Currently, two official plugins are available:
+## Credits
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Prachi Chaurasia’s fork builds on [SnapStudy by Debangshu Sarkar and Jaidev Basandrai](https://github.com/debangshuuu/SnapStudy). Changes in this fork include the server-side Gemini integration, quiz scoring fixes, Framer Motion animations, and Vercel routing for direct links.
 
-## React Compiler
+## Local development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Run `npm ci`.
+2. Set `GEMINI_API_KEY` in an untracked `.env.local` file.
+3. Run `npm run dev`. Vite forwards `/api/gemini` to the same handler that runs on Vercel.
 
-## Expanding the ESLint configuration
+Run `npm run lint` and `npm run build` to check changes.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Vercel
+
+Import the fork as a Vite project and set `GEMINI_API_KEY` in the Vercel environment for each deployment that needs AI features. Remove any old `VITE_GEMINI_API_KEY` setting and rotate the key if it was used in a public client build. The checked-in rewrite serves `index.html` for direct links such as `/study` and `/quiz` and keeps requests under `/api/` on the API routes.
