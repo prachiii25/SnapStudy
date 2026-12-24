@@ -14,9 +14,10 @@ export default function QuizPage() {
   
   const [currentTopic, setCurrentTopic] = useState(null);
   const [current, setCurrent]     = useState(0);
-  const [selected, setSelected]   = useState(null);
-  const [answered, setAnswered]   = useState(false);
-  const [score, setScore]         = useState(0);
+  const [answers, setAnswers]     = useState({});
+  const selected = answers[current] ?? null;
+  const answered = selected !== null;
+  const score = questions.filter((question, index) => answers[index] === question.correctIndex).length;
   const [done, setDone]           = useState(false);
 
   const [selectedTopicId, setSelectedTopicId] = useState('random');
@@ -31,9 +32,7 @@ export default function QuizPage() {
     setError(null);
     setQuestions([]);
     setCurrent(0);
-    setSelected(null);
-    setAnswered(false);
-    setScore(0);
+    setAnswers({});
     setDone(false);
 
     try {
@@ -62,17 +61,13 @@ export default function QuizPage() {
 
   function handleSelect(idx) {
     if (answered) return;
-    setSelected(idx);
-    setAnswered(true);
-    const q = questions[current];
-    if (idx === q.correctIndex) setScore(s => s + 1);
+    setAnswers(previous => ({ ...previous, [current]: previous[current] ?? idx }));
   }
 
   function handleNext() {
+    if (!answered || done) return;
     if (current + 1 < questions.length) {
-      setCurrent(c => c + 1);
-      setSelected(null);
-      setAnswered(false);
+      setCurrent(current + 1);
     } else {
       setDone(true);
     }

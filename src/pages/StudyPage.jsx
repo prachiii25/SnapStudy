@@ -51,9 +51,10 @@ function QuizSection({ topic, level, onComplete, onBack }) {
   const [error, setError] = useState(null);
   
   const [current, setCurrent]     = useState(0);
-  const [selected, setSelected]   = useState(null);
-  const [answered, setAnswered]   = useState(false);
-  const [score, setScore]         = useState(0);
+  const [answers, setAnswers]     = useState({});
+  const selected = answers[current] ?? null;
+  const answered = selected !== null;
+  const score = questions.filter((question, index) => answers[index] === question.correctIndex).length;
   const [done, setDone]           = useState(false);
 
   const LETTERS = ['A', 'B', 'C', 'D'];
@@ -73,17 +74,13 @@ function QuizSection({ topic, level, onComplete, onBack }) {
 
   function handleSelect(idx) {
     if (answered) return;
-    setSelected(idx);
-    setAnswered(true);
-    const q = questions[current];
-    if (idx === q.correctIndex) setScore(s => s + 1);
+    setAnswers(previous => ({ ...previous, [current]: previous[current] ?? idx }));
   }
 
   function handleNext() {
+    if (!answered || done) return;
     if (current + 1 < questions.length) {
-      setCurrent(c => c + 1);
-      setSelected(null);
-      setAnswered(false);
+      setCurrent(current + 1);
     } else {
       setDone(true);
       onComplete(score, questions.length);
@@ -134,7 +131,7 @@ function QuizSection({ topic, level, onComplete, onBack }) {
   // State 2: Quiz Finished
   if (done) {
     const total = questions.length;
-    const passed = pct >= 80;
+    const passed = score / total >= 0.8;
     const emoji = passed ? '🎉' : '📚';
     return (
       <motion.div
@@ -334,9 +331,7 @@ export default function StudyPage() {
   function handleQuizComplete(score, total) {
     const pct = score / total;
     if (pct >= 0.8 && activeLevel === mastery && mastery < 5) {
-      // Force update mastery to current level + 1 if they just beat their highest level
-      // The hook does Math.min(5, prev+1), but since we strictly gate, it works out.
-      updateMastery(total, total); // Simulate perfect score to force level up in the hook
+      updateMastery(score, total);
     }
   }
 
